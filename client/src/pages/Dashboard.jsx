@@ -5,21 +5,22 @@ import {
   PlusIcon,
   ShieldCheckIcon,
 } from "lucide-react";
-import { dummyStats, dummyUser } from "../assets/asset";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { useUser } from "@clerk/react";
+import { getToken, useAuth, useUser } from "@clerk/react";
 
 const Dashboard = () => {
   const { user } = useUser();
   const userName = user.fullName;
-  const stats = dummyStats;
   const userEmail = user.primaryEmailAddress.emailAddress;
+
+  const { isLoaded, isSignedIn, getToken } = useAuth;
 
   const navigate = useNavigate();
 
   const [isCreating, setIsCreating] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [stats, setStats] = useState(null);
 
   const [joinId, setJoinId] = useState("");
 
@@ -27,6 +28,23 @@ const Dashboard = () => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!isLoaded || !isSignedIn) return;
+
+      try {
+        const token = await getToken();
+        const { data } = await api.get("/api/meetings/stats", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setStats(data);
+      } catch (error) {
+        toast.error(error.response?.data?.error || error.message);
+      }
+    };
+    fetchStats();
+  }, [isLoaded, isSignedIn, getToken]);
 
   const handleCreateMeeting = () => {
     setIsCreating(true);

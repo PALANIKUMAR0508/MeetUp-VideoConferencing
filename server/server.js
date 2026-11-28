@@ -40,7 +40,7 @@ setupSocketIO(io);
 // Centralized Error Handler
 app.use((error, req, res, next) => {
   console.error(`[Error]$(err.message)`);
-  res.status(500).json({ error: error.message });
+  res.status(500).json({ error: "Internal Server error" });
 });
 
 const port = process.env.PORT || 3000;

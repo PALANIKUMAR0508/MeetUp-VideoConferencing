@@ -5,6 +5,8 @@ npm i react-hot-toast
 npm i react-router-dom 
 npm i lucide-react
 npm install @clerk/react
+npm i axios 
+npm i socket.io-client
 
 
 Backend
